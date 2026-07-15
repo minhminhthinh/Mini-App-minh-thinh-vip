@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mua Key Game/Tool Tự Động</title>
+    <!-- Tailwind CSS & FontAwesome Icons -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #0b0e17;
+            color: #e2e8f0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .gradient-bg {
+            background: radial-gradient(circle at top, #1e1b4b 0%, #0b0e17 100%);
+        }
+        .card-dark {
+            background: rgba(30, 41, 59, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+        }
+        .btn-active {
+            color: #818cf8;
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen flex justify-center items-start p-4">
+
+    <!-- CONTAINER CHÍNH (Giả lập giao diện Mobile Web) -->
+    <div class="w-full max-w-md card-dark rounded-3xl p-6 shadow-2xl relative pb-24 min-h-[850px] flex flex-col justify-between">
+        
+        <div>
+            <!-- HEADER USER INFO -->
+            <div class="flex justify-between items-center mb-6">
+                <div class="flex items-center gap-3">
+                    <img src="https://api.dicebear.com/7.x/identicon/svg?seed=user" alt="Avatar" class="w-12 h-12 rounded-full border border-gray-700">
+                    <div>
+                        <h4 class="font-bold text-white text-sm">Không da...</h4>
+                        <p class="text-xs text-gray-400">ID: <span id="user-id">8690979090</span></p>
+                    </div>
+                </div>
+                <div class="flex flex-col items-end gap-2">
+                    <span class="text-indigo-400 font-bold text-lg">0đ</span>
+                    <span class="text-[10px] bg-slate-800 text-gray-300 px-2 py-1 rounded-md border border-slate-700 font-semibold tracking-wider">CUSTOMER</span>
+                </div>
+            </div>
+
+            <!-- NÚT MỞ ADMIN PANEL -->
+            <button onclick="toggleAdminModal()" class="absolute top-4 right-4 text-xs bg-red-600/20 hover:bg-red-600/40 text-red-400 px-3 py-1.5 rounded-full border border-red-500/30 transition">
+                <i class="fa-solid fa-gear mr-1"></i> Admin Panel
+            </button>
+
+            <!-- BANNER MUA KEY -->
+            <div class="flex items-center gap-4 bg-slate-900/60 p-4 rounded-2xl mb-6 border border-slate-800">
+                <div class="w-12 h-12 bg-indigo-600/20 text-indigo-400 rounded-2xl flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-key"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-white">Mua Key Game/Tool</h3>
+                    <p class="text-xs text-gray-400">Hệ thống tự động cấp Key</p>
+                </div>
+            </div>
+
+            <!-- PHẦN CHỌN ỨNG DỤNG -->
+            <div class="mb-6">
+                <label class="text-xs font-bold text-indigo-400 tracking-wider flex items-center gap-2 mb-3">
+                    <i class="fa-solid fa-gamepad"></i> CHỌN ỨNG DỤNG
+                </label>
+                
+                <div class="relative">
+                    <button onclick="toggleDropdown()" class="w-full flex items-center justify-between bg-slate-900/80 border border-slate-800 p-4 rounded-2xl text-left hover:border-indigo-500/50 transition">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-emerald-500/10 text-emerald-400 rounded-xl flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-gamepad"></i>
+                            </div>
+                            <div>
+                                <span class="block text-white font-bold" id="selected-game-name">Nhấn chọn game</span>
+                                <span class="block text-xs text-gray-500" id="selected-game-desc">Chưa chọn</span>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-gray-400 text-sm"></i>
+                    </button>
+
+                    <!-- DROPDOWN DANH SÁCH GAME -->
+                    <div id="game-dropdown" class="hidden absolute left-0 right-0 mt-2 bg-slate-900 border border-slate-800 rounded-2xl shadow-xl z-50 max-h-60 overflow-y-auto">
+                        <!-- Sẽ render bằng JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- PHẦN CHỌN GÓI -->
+            <div>
+                <label class="text-xs font-bold text-indigo-400 tracking-wider flex items-center gap-2 mb-3">
+                    <i class="fa-solid fa-box-open"></i> CHỌN GÓI
+                </label>
+                
+                <div id="packages-container" class="border border-dashed border-slate-800 rounded-2xl p-8 flex flex-col items-center justify-center min-h-[180px]">
+                    <!-- Mặc định trống khi chưa chọn game -->
+                    <i class="fa-solid fa-box text-slate-700 text-4xl mb-3"></i>
+                    <p class="text-gray-500 text-sm" id="package-status-text">Danh sách trống</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- MENU ĐIỀU HƯỚNG DƯỚI CÙNG -->
+        <div class="absolute bottom-0 left-0 right-0 bg-[#0d111d] border-t border-slate-900 rounded-b-3xl px-6 py-4 flex justify-between items-center text-gray-500">
+            <button class="flex flex-col items-center gap-1 btn-active">
+                <i class="fa-solid fa-key text-lg"></i>
+                <span class="text-[10px] font-medium">Mua Key</span>
+            </button>
+            <button class="flex flex-col items-center gap-1 hover:text-gray-300">
+                <i class="fa-solid fa-id-card text-lg"></i>
+                <span class="text-[10px] font-medium">Mua Acc</span>
+            </button>
+            <button class="flex flex-col items-center gap-1 hover:text-gray-300">
+                <i class="fa-solid fa-wallet text-lg"></i>
+                <span class="text-[10px] font-medium">Nạp Tiền</span>
+            </button>
+            <button class="flex flex-col items-center gap-1 hover:text-gray-300">
+                <i class="fa-solid fa-ranking-star text-lg"></i>
+                <span class="text-[10px] font-medium">Top Nạp</span>
+            </button>
+            <button class="flex flex-col items-center gap-1 hover:text-gray-300">
+                <i class="fa-solid fa-user text-lg"></i>
+                <span class="text-[10px] font-medium">Cá Nhân</span>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL ADMIN PANEL (BẢNG ĐIỀU KHIỂN) -->
+    <!-- ========================================== -->
+    <div id="admin-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50 overflow-y-auto">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6 pb-4 border-b border-slate-800">
+                <h3 class="text-xl font-bold text-red-400 flex items-center gap-2">
+                    <i class="fa-solid fa-user-shield"></i> HỆ THỐNG QUẢN TRỊ (ADMIN)
+                </h3>
+                <button onclick="toggleAdminModal()" class="text-gray-400 hover:text-white text-xl">&times;</button>
+            </div>
+
+            <!-- CẤU HÌNH TELEGRAM -->
+            <div class="mb-6 bg-slate-950 p-4 rounded-2xl border border-slate-850">
+                <h4 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+                    <i class="fa-brands fa-telegram text-sky-400 text-lg"></i> CẤU HÌNH TELEGRAM BOT
+                </h4>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-[10px] text-gray-400 font-bold block mb-1">TELEGRAM BOT TOKEN</label>
+                        <input type="text" id="cfg-tele-token" placeholder="123456:ABC..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs focus:border-indigo-500 outline-none text-white">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-gray-400 font-bold block mb-1">CHAT ID CHĂM SÓC / ADMIN</label>
+                        <input type="text" id="cfg-tele-id" placeholder="8690979090" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs focus:border-indigo-500 outline-none text-white">
+                    </div>
+                </div>
+                <button onclick="saveTelegramConfig()" class="w-full mt-3 bg-sky-600 hover:bg-sky-500 text-white font-bold py-2 rounded-xl text-xs transition">Lưu cấu hình Telegram</button>
+            </div>
+
+            <!-- THÊM SẢN PHẨM / GAME MỚI -->
+            <div class="mb-6 bg-slate-950 p-4 rounded-2xl border border-slate-850">
+                <h4 class="text-sm font-bold text-indigo-400 mb-3"><i class="fa-solid fa-plus mr-1"></i> Thêm Game Mới</h4>
+                <div class="space-y-3">
+                    <input type="text" id="new-game-name" placeholder="Tên Game (Ví dụ: PUBG Mobile, Free Fire...)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:border-indigo-500 outline-none text-white">
+                    <button onclick="addNewGame()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 rounded-xl text-xs transition">Thêm Game</button>
+                </div>
+            </div>
+
+            <!-- THÊM GÓI & UP KEY CHO GAME -->
+            <div class="mb-6 bg-slate-950 p-4 rounded-2xl border border-slate-850">
+                <h4 class="text-sm font-bold text-indigo-400 mb-3"><i class="fa-solid fa-key mr-1"></i> Quản Lý Gói & Up Key</h4>
+                <div class="space-y-3">
+                    <div>
+                        <label class="text-[10px] text-gray-400 font-bold block mb-1">CHỌN GAME</label>
+                        <select id="select-game-for-package" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                            <!-- JS render -->
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-[10px] text-gray-400 font-bold block mb-1">TÊN GÓI (VD: 1 NGÀY)</label>
+                            <input type="text" id="new-pkg-name" placeholder="Ví dụ: Gói 1 Ngày" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-gray-400 font-bold block mb-1">GIÁ TIỀN (VNĐ)</label>
+                            <input type="number" id="new-pkg-price" placeholder="Ví dụ: 15000" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-gray-400 font-bold block mb-1">DANH SÁCH KEY (MỖI DÒNG 1 KEY)</label>
+                        <textarea id="new-pkg-keys" rows="3" placeholder="key123&#10;key456&#10;key789" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white outline-none font-mono"></textarea>
+                    </div>
+                    <button onclick="addPackageToGame()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-xs transition">Thêm Gói & Up Key</button>
+                </div>
+            </div>
+
+            <!-- DANH SÁCH GAME HIỆN TẠI ĐỂ QUẢN LÝ / XÓA -->
+            <div>
+                <h4 class="text-sm font-bold text-red-400 mb-3"><i class="fa-solid fa-list mr-1"></i> Danh Sách Sản Phẩm & Xóa</h4>
+                <div id="admin-game-list" class="space-y-3">
+                    <!-- JS render các game kèm nút Xóa -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- SCRIPT XỬ LÝ TOÀN BỘ LOGIC -->
+    <script>
+        // Dữ liệu mẫu khởi tạo ban đầu nếu chưa có trong LocalStorage
+        const defaultData = [
+            {
+                id: "g1",
+                name: "Liên Quân Mobile",
+                packages: [
+                    { id: "p1", name: "Gói 1 Ngày", price: 10000, keys: ["LQ-1DAY-AAAA", "LQ-1DAY-BBBB"] },
+                    { id: "p2", name: "Gói 7 Ngày", price: 50000, keys: ["LQ-7DAY-CCCC"] }
+                ]
+            },
+            {
+                id: "g2",
+                name: "PUBG Mobile Tool Hack",
+                packages: [
+                    { id: "p3", name: "Gói 1 Ngày", price: 25000, keys: ["PUBG-1D-XXXX", "PUBG-1D-YYYY"] }
+                ]
+            }
+        ];
+
+        // Đọc dữ liệu từ LocalStorage
+        let gameData = JSON.parse(localStorage.getItem('gameData')) || defaultData;
+        let teleConfig = JSON.parse(localStorage.getItem('teleConfig')) || { token: "", chatId: "8690979090" };
+        let activeGameId = null;
+
+        // Lưu dữ liệu vào LocalStorage
+        function saveToStorage() {
+            localStorage.setItem('gameData', JSON.stringify(gameData));
+        }
+
+        // ==========================================
+        // CLIENT INTERFACE RENDERING
+        // ==========================================
+        
+        function toggleDropdown() {
+            const dropdown = document.getElementById('game-dropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        // Render Danh sách Game vào Dropdown của Client
+        function renderClientDropdown() {
+            const dropdown = document.getElementById('game-dropdown');
+            dropdown.innerHTML = '';
+            
+            if(gameData.length === 0) {
+                dropdown.innerHTML = `<div class="p-4 text-center text-xs text-gray-500">Chưa có game nào</div>`;
+                return;
+            }
+
+            gameData.forEach(game => {
+                dropdown.innerHTML += `
+                    <button onclick="selectGame('${game.id}')" class="w-full flex items-center gap-3 p-4 hover:bg-slate-800/80 text-left transition border-b border-slate-800 last:border-0">
+                        <div class="w-8 h-8 bg-indigo-500/10 text-indigo-400 rounded-lg flex items-center justify-center">
+                            <i class="fa-solid fa-gamepad"></i>
+                        </div>
+                        <div>
+                            <span class="block text-white text-sm font-bold">${game.name}</span>
+                            <span class="block text-[10px] text-gray-400">Có ${game.packages.length} gói lựa chọn</span>
+                        </div>
+                    </button>
+                `;
+            });
+        }
+
+        // Chọn một Game cụ thể
+        function selectGame(gameId) {
+            const game = gameData.find(g => g.id === gameId);
+            if (!game) return;
+
+            activeGameId = gameId;
+            document.getElementById('selected-game-name').innerText = game.name;
+            document.getElementById('selected-game-desc').innerText = `Đang chọn • ${game.packages.length} gói`;
+            toggleDropdown();
+            renderPackages(game);
+        }
+
+        // Render các gói tương ứng khi chọn Game
+        function renderPackages(game) {
+            const container = document.getElementById('packages-container');
+            container.innerHTML = '';
+            container.className = "space-y-3 w-full"; // Chuyển sang dạng dọc
+
+            if (game.packages.length === 0) {
+                container.className = "border border-dashed border-slate-800 rounded-2xl p-8 flex flex-col items-center justify-center min-h-[180px]";
+                container.innerHTML = `
+                    <i class="fa-solid fa-box text-slate-700 text-4xl mb-3"></i>
+                    <p class="text-gray-500 text-sm">Game này chưa được tạo gói</p>
+                `;
+                return;
+            }
+
+            game.packages.forEach(pkg => {
+                const stock = pkg.keys.length;
+                container.innerHTML += `
+                    <div class="flex items-center justify-between bg-slate-900/60 p-4 rounded-2xl border border-slate-800/50 hover:border-indigo-500/30 transition">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-white text-sm">${pkg.name}</span>
+                                <span class="text-[10px] bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded font-medium">Còn: ${stock}</span>
+                            </div>
+                            <span class="text-indigo-400 font-extrabold text-sm block mt-1">${pkg.price.toLocaleString('vi-VN')} đ</span>
+                        </div>
+                        <button onclick="buyKey('${game.id}', '${pkg.id}')" ${stock === 0 ? 'disabled' : ''} class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-gray-600 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl transition">
+                            ${stock > 0 ? 'Mua Ngay' : 'Hết Hàng'}
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        // Xử lý Mua Key & gửi thông báo Telegram
+        function buyKey(gameId, pkgId) {
+            const game = gameData.find(g => g.id === gameId);
+            const pkg = game.packages.find(p => p.id === pkgId);
+
+            if (!pkg || pkg.keys.length === 0) {
+                alert("Rất tiếc, gói này đã hết key!");
+                return;
+            }
+
+            // Lấy ra 1 key đầu tiên và xóa khỏi kho
+            const keyBought = pkg.keys.shift(); 
+            saveToStorage();
+            renderPackages(game); // Cập nhật lại giao diện client
+
+            const userId = document.getElementById('user-id').innerText;
+            const message = `🔔 KHÁCH MUA KEY THÀNH CÔNG!\n\n` +
+                            `👤 ID Khách: ${userId}\n` +
+                            `🎮 Game: ${game.name}\n` +
+                            `📦 Gói: ${pkg.name}\n` +
+                            `💵 Giá: ${pkg.price.toLocaleString('vi-VN')}đ\n` +
+                            `🔑 Key Nhận: \`${keyBought}\``;
+
+            // Hiển thị key trực tiếp cho người mua
+            alert(`🎉 Mua hàng thành công!\n🔑 Key của bạn: ${keyBought}\n(Hệ thống đã gửi thông báo lưu trữ về Telegram)`);
+
+            // Gửi Telegram
+            if(teleConfig.token && teleConfig.chatId) {
+                const url = `https://api.telegram.org/bot${teleConfig.token}/sendMessage`;
+                fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: teleConfig.chatId,
+                        text: message,
+                        parse_mode: 'Markdown'
+                    })
+                }).catch(err => console.log("Lỗi gửi Tele:", err));
+            }
+        }
+
+        // ==========================================
+        // ADMIN PANEL LOGIC
+        // ==========================================
+        
+        function toggleAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            modal.classList.toggle('hidden');
+            if (!modal.classList.contains('hidden')) {
+                renderAdminPanel();
+            }
+        }
+
+        // Lưu config Telegram
+        function saveTelegramConfig() {
+            const token = document.getElementById('cfg-tele-token').value;
+            const chatId = document.getElementById('cfg-tele-id').value;
+            teleConfig = { token, chatId };
+            localStorage.setItem('teleConfig', JSON.stringify(teleConfig));
+            alert("Lưu cấu hình Telegram thành công!");
+        }
+
+        // Thêm Game Mới
+        function addNewGame() {
+            const nameInput = document.getElementById('new-game-name');
+            const name = nameInput.value.trim();
+            if (!name) {
+                alert("Vui lòng điền tên game!");
+                return;
+            }
+
+            const newGame = {
+                id: 'game_' + Date.now(),
+                name: name,
+                packages: []
+            };
+
+            gameData.push(newGame);
+            saveToStorage();
+            nameInput.value = '';
+            renderAdminPanel();
+            renderClientDropdown();
+            alert("Đã thêm game thành công!");
+        }
+
+        // Thêm Gói & Up Key cho Game
+        function addPackageToGame() {
+            const gameId = document.getElementById('select-game-for-package').value;
+            const pkgName = document.getElementById('new-pkg-name').value.trim();
+            const price = parseFloat(document.getElementById('new-pkg-price').value);
+            const keysRaw = document.getElementById('new-pkg-keys').value.trim();
+
+            if (!gameId || !pkgName || isNaN(price)) {
+                alert("Vui lòng nhập đầy đủ thông tin Tên Gói và Giá Tiền!");
+                return;
+            }
+
+            // Tách các dòng key thành mảng
+            const keys = keysRaw ? keysRaw.split('\n').map(k => k.trim()).filter(k => k.length > 0) : [];
+
+            const game = gameData.find(g => g.id === gameId);
+            if (!game) return;
+
+            const newPackage = {
+                id: 'pkg_' + Date.now(),
+                name: pkgName,
+                price: price,
+                keys: keys
+            };
+
+            game.packages.push(newPackage);
+            saveToStorage();
+
+            // Clear form
+            document.getElementById('new-pkg-name').value = '';
+            document.getElementById('new-pkg-price').value = '';
+            document.getElementById('new-pkg-keys').value = '';
+
+            renderAdminPanel();
+            if (activeGameId === gameId) {
+                renderPackages(game); // Cập nhật client nếu game này đang được chọn
+            }
+            alert("Thêm gói và upload key thành công!");
+        }
+
+        // Xóa Game
+        function deleteGame(gameId) {
+            if(confirm("Bạn có chắc chắn muốn xóa game này và toàn bộ gói của nó không?")) {
+                gameData = gameData.filter(g => g.id !== gameId);
+                saveToStorage();
+                renderAdminPanel();
+                renderClientDropdown();
+                if(activeGameId === gameId) {
+                    document.getElementById('selected-game-name').innerText = "Nhấn chọn game";
+                    document.getElementById('selected-game-desc').innerText = "Chưa chọn";
+                    document.getElementById('packages-container').innerHTML = `
+                        <i class="fa-solid fa-box text-slate-700 text-4xl mb-3"></i>
+                        <p class="text-gray-500 text-sm">Danh sách trống</p>
+                    `;
+                }
+            }
+        }
+
+        // Xóa Gói trong Game
+        function deletePackage(gameId, pkgId) {
+            if(confirm("Xóa gói này?")) {
+                const game = gameData.find(g => g.id === gameId);
+                if (game) {
+                    game.packages = game.packages.filter(p => p.id !== pkgId);
+                    saveToStorage();
+                    renderAdminPanel();
+                    if(activeGameId === gameId) {
+                        renderPackages(game);
+                    }
+                }
+            }
+        }
+
+        // Render toàn bộ cấu hình quản trị trong admin panel
+        function renderAdminPanel() {
+            // Điền config Tele hiện tại
+            document.getElementById('cfg-tele-token').value = teleConfig.token || "";
+            document.getElementById('cfg-tele-id').value = teleConfig.chatId || "";
+
+            // Chọn game dropdown trong admin
+            const selectGameForPkg = document.getElementById('select-game-for-package');
+            selectGameForPkg.innerHTML = '';
+            
+            // Danh sách hiển thị quản lý
+            const adminGameList = document.getElementById('admin-game-list');
+            adminGameList.innerHTML = '';
+
+            if (gameData.length === 0) {
+                adminGameList.innerHTML = `<div class="text-xs text-gray-500 italic">Chưa có dữ liệu game</div>`;
+                return;
+            }
+
+            gameData.forEach(game => {
+                // Dropdown chọn game để gán gói
+                selectGameForPkg.innerHTML += `<option value="${game.id}">${game.name}</option>`;
+
+                // Danh sách liệt kê quản lý
+                let pkgsHtml = '';
+                game.packages.forEach(pkg => {
+                    pkgsHtml += `
+                        <div class="flex items-center justify-between bg-slate-900 px-3 py-2 rounded-lg text-xs border border-slate-800 mt-2">
+                            <span>📦 <b>${pkg.name}</b> (${pkg.price.toLocaleString('vi-VN')}đ) - Key còn: <b>${pkg.keys.length}</b></span>
+                            <button onclick="deletePackage('${game.id}', '${pkg.id}')" class="text-red-500 hover:text-red-400"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    `;
+                });
+
+                adminGameList.innerHTML += `
+                    <div class="bg-slate-900/50 border border-slate-800 p-4 rounded-xl">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-white text-sm">🎮 ${game.name}</span>
+                            <button onclick="deleteGame('${game.id}')" class="text-xs bg-red-600/20 hover:bg-red-600/40 text-red-400 px-2 py-1 rounded border border-red-500/30">Xóa Game</button>
+                        </div>
+                        <div class="pl-3 border-l-2 border-slate-800">
+                            ${pkgsHtml || '<span class="text-[10px] text-gray-500">Chưa có gói</span>'}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // ==========================================
+        // KHỞI CHẠY TRANG WEB
+        // ==========================================
+        window.onload = function() {
+            renderClientDropdown();
+        };
+    </script>
+</body>
+</html>
